@@ -47,11 +47,11 @@ Compare the result side by side with the tool (same screen, same size) before mo
 
 ## Motion
 
-The motion comes from the colleague's **Background Blend Prototype** (its config: `loopSeconds 30`, `keyframes 4`, `driftAmplitude 10`, `ambientMinSeconds 6`, `smoothSeconds 3`, `fastSeconds 0.7`). Reference: `tick`, `drifted`, `blendMs` and `morphTo` in `src/main.ts`.
+The motion comes from the colleague's **Background Blend Prototype**, tuned by the designer. Always take the values from `exports/screen_gradients.dart`; the numbers below are the current ones. Reference: `tick`, `drifted`, `blendMs` and `morphTo` in `src/main.ts`.
 
 ### Drift (the gradient moves on its own)
 
-While a screen is open, every point wanders around its place. Positions only; colours don't drift. With `ScreenGradients.driftEdges` (on), **all 16 points drift, border points and corners included**, so colour travels around the whole screen. The static gradient (no drift) keeps the border points on the screen edge.
+While a screen is open, every point wanders around its place. Positions only; colours don't drift. With `ScreenGradients.driftEdges` (currently off), **all 16 points drift, border points and corners included**, so colour travels around the whole screen. The static gradient (no drift) keeps the border points on the screen edge.
 
 When a border point drifts inside the screen, the area between it and the screen edge must not show a gap: extend the mesh outward with a **skirt** that carries the edge colour. Reference: `VERTEX_SHADER` in `src/mesh/mesh.ts` (the outer 2 rows of the tessellation map to patch coordinates outside 0–1; they take the colour and position of the nearest patch edge, pushed far off screen). In Flutter: add one extra ring of quads around the tessellated grid whose outer vertices sit well outside the screen and copy the colour of the edge vertex they belong to. Without `driftEdges`, border points stay on their edge.
 
@@ -71,9 +71,9 @@ Every screen has a blend type: `ScreenGradients.<screen>Blend`.
 
 | Blend | Duration | Curve |
 |---|---|---|
-| `ambient` | at least `ambientMin` (6 s), then until the next drift beat. With 4 beats per 30 s loop it ends on a multiple of 7.5 s of the drift clock, so it takes 6–13.5 s | smootherstep `t³(t(6t − 15) + 10)` |
-| `smooth` | `smoothBlend` (3 s) | smootherstep |
-| `fast` | `fastBlend` (0.7 s) | `Curves.easeInOutCubic` |
+| `ambient` | at least `ambientMin` (3 s), then until the next drift beat. With 4 beats per 30 s loop it ends on a multiple of 7.5 s of the drift clock, so it takes 3–10.5 s | smootherstep `t³(t(6t − 15) + 10)` |
+| `smooth` | `smoothBlend` (1.5 s) | smootherstep |
+| `fast` | `fastBlend` (1 s) | `Curves.easeInOutCubic` |
 
 Ambient end, in drift loops: `end = ceil((u + ambientMin / driftLoop) × driftKeyframes) / driftKeyframes`.
 
@@ -93,7 +93,7 @@ A state is a layer on the current screen's gradient. It mixes a colour into the 
 
 Mix per point in OKLab: `colour = lerp(colour, stateColour, weight × strength)`. Reference: `applyState` in `src/states.ts`.
 
-- A state **appears with the fast blend** (0.7 s, like the prototype's Alert screen) and **goes back to normal with the smooth blend** (3 s).
+- A state **appears with the fast blend** (`fastBlend`, 1 s) and **goes back to normal with the smooth blend** (`smoothBlend`, 1.5 s).
 - The state resets to normal when the screen changes.
 - **The gradient is never the only signal.** Every error, warning or success must still be shown in the UI (message, icon, text). The gradient only supports it.
 - Success stays quiet (no extra motion, no celebration): this is an app about money and contracts.

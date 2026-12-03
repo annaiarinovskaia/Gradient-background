@@ -12,156 +12,156 @@ class MeshPoint {
 }
 
 class ScreenGradients {
-  static const grain = 1.5;
+  static const grain = 2;
 
   // Drift (Background Blend Prototype): points wander on sine waves, positions only.
   static const driftEnabled = true;
-  static const driftEdges = true; // border points drift too; fill the screen edge with the edge colour
+  static const driftEdges = false; // border points drift too; fill the screen edge with the edge colour
   static const driftAmplitude = 10; // percent of the screen
   static const driftLoop = Duration(milliseconds: 30000);
   static const driftKeyframes = 4; // ambient blends end on one of these beats
 
   // Blends: ambient and smooth use smootherstep, fast uses Curves.easeInOutCubic.
-  static const ambientMin = Duration(milliseconds: 6000);
-  static const smoothBlend = Duration(milliseconds: 3000);
-  static const fastBlend = Duration(milliseconds: 700);
+  static const ambientMin = Duration(milliseconds: 3000);
+  static const smoothBlend = Duration(milliseconds: 1500);
+  static const fastBlend = Duration(milliseconds: 1000);
 
   // States: mix the colour into the edge points (corners fully), the middle stays calm.
   // They appear with the fast blend and go back to normal with the smooth blend.
-  static const errorColor = Color(0xFFFF7664); // strength 0.60, all edges
-  static const warningColor = Color(0xFFFFBC59); // strength 0.48, all edges
-  static const successColor = Color(0xFFFFD49A); // strength 0.45, bottom edge and lower sides
+  static const errorColor = Color(0xFFFF4B35); // strength 0.60, all edges
+  static const warningColor = Color(0xFFFFA725); // strength 0.48, all edges
+  static const successColor = Color(0xFFFFC77A); // strength 0.45, bottom edge and lower sides
 
   /// Home
   /// Brand / overview, Strong. The GALVANY promise (warmth, Free Heat, welcome). The full mix, red leading. Overview or rare good-news moment: up to 5 accent points, red allowed.
   static const homeBlend = GradientBlend.ambient;
   static const home = <MeshPoint>[
-    MeshPoint(0.0000, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.3300, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.6700, 0.0000, Color(0xFFFFD596)),
-    MeshPoint(1.0000, 0.0000, Color(0xFFFFE4BF)),
-    MeshPoint(0.0000, 0.3300, Color(0xFFF6F4F2)),
-    MeshPoint(0.3600, 0.3200, Color(0xFFF6F4F2)),
-    MeshPoint(0.7200, 0.3400, Color(0xFFFFA99D)),
-    MeshPoint(1.0000, 0.3000, Color(0xFFFFD596)),
-    MeshPoint(0.0000, 0.6600, Color(0xFFF6F4F2)),
-    MeshPoint(0.3300, 0.6800, Color(0xFFF6F4F2)),
-    MeshPoint(0.7000, 0.7000, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 0.7200, Color(0xFFF6F4F2)),
-    MeshPoint(0.0000, 1.0000, Color(0xFFFFEDF0)),
-    MeshPoint(0.3300, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.6700, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 1.0000, Color(0xFFF6F4F2)),
+    MeshPoint(0.0000, 0.0000, Color(0xFFFF543E)),
+    MeshPoint(0.4084, 0.0000, Color(0xFFFFDCE1)),
+    MeshPoint(0.6667, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 0.2347, Color(0xFFEEEAE6)),
+    MeshPoint(0.1157, 0.1687, Color(0xFFFFC981)),
+    MeshPoint(0.8323, 0.4434, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.3333, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 0.6667, Color(0xFFEEEAE6)),
+    MeshPoint(0.2100, 0.5200, Color(0xFFEEEAE6)),
+    MeshPoint(0.7900, 0.5200, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.6667, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 1.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.3333, 1.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.6667, 1.0000, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 1.0000, Color(0xFFFDDCCE)),
   ];
 
   /// Heating
   /// Heat, Light. Heat and the heating system: red and amber. Topic screen: up to 3 accent points in the topic colours, no red.
   static const heatingBlend = GradientBlend.ambient;
   static const heating = <MeshPoint>[
-    MeshPoint(0.0000, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.3330, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.6670, 0.0000, Color(0xFFFFD596)),
-    MeshPoint(1.0000, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.0000, 0.3330, Color(0xFFF6F4F2)),
-    MeshPoint(0.2100, 0.3800, Color(0xFFF6F4F2)),
-    MeshPoint(0.7500, 0.3800, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 0.3330, Color(0xFFF6F4F2)),
-    MeshPoint(0.0000, 0.6670, Color(0xFFFFD596)),
-    MeshPoint(0.2100, 0.7700, Color(0xFFF6F4F2)),
-    MeshPoint(0.7500, 0.7700, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 0.6670, Color(0xFFF6F4F2)),
-    MeshPoint(0.0000, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.3330, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.6670, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 1.0000, Color(0xFFF6F4F2)),
+    MeshPoint(0.0000, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.3333, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.6642, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 0.3333, Color(0xFFEEEAE6)),
+    MeshPoint(0.2100, 0.3800, Color(0xFFEEEAE6)),
+    MeshPoint(0.7500, 0.3800, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.3333, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 0.6667, Color(0xFFEEEAE6)),
+    MeshPoint(0.2100, 0.7700, Color(0xFFEEEAE6)),
+    MeshPoint(0.8446, 0.7442, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.8620, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 1.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.3333, 1.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.6157, 1.0000, Color(0xFFFDDCCE)),
+    MeshPoint(1.0000, 1.0000, Color(0xFFFFAB30)),
   ];
 
   /// Verbrauch
   /// Energy & value, Light. Electricity, savings and kWh earned: yellow and amber. Topic screen: up to 3 accent points in the topic colours, no red.
-  static const verbrauchBlend = GradientBlend.ambient;
+  static const verbrauchBlend = GradientBlend.fast;
   static const verbrauch = <MeshPoint>[
-    MeshPoint(0.0000, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.3300, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.6700, 0.0000, Color(0xFFFFE4BF)),
-    MeshPoint(1.0000, 0.0000, Color(0xFFFFD596)),
-    MeshPoint(0.0000, 0.3300, Color(0xFFF6F4F2)),
-    MeshPoint(0.3300, 0.2600, Color(0xFFF6F4F2)),
-    MeshPoint(0.7600, 0.1800, Color(0xFFFFE4BF)),
-    MeshPoint(1.0000, 0.3000, Color(0xFFF6F4F2)),
-    MeshPoint(0.0000, 0.6700, Color(0xFFF6F4F2)),
-    MeshPoint(0.3300, 0.6700, Color(0xFFF6F4F2)),
-    MeshPoint(0.6700, 0.6700, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 0.6700, Color(0xFFF6F4F2)),
-    MeshPoint(0.0000, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.3300, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.6700, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 1.0000, Color(0xFFF6F4F2)),
+    MeshPoint(0.0000, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.3300, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.6612, 0.0000, Color(0xFFFFC981)),
+    MeshPoint(1.0000, 0.0000, Color(0xFFFDDCCE)),
+    MeshPoint(0.0000, 0.3300, Color(0xFFEEEAE6)),
+    MeshPoint(0.3300, 0.2600, Color(0xFFEEEAE6)),
+    MeshPoint(0.6289, 0.1672, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.2195, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 0.6700, Color(0xFFEEEAE6)),
+    MeshPoint(0.1196, 0.8810, Color(0xFFEEEAE6)),
+    MeshPoint(0.6700, 0.6700, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.6700, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 1.0000, Color(0xFFFDDCCE)),
+    MeshPoint(0.1784, 1.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.6700, 1.0000, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 1.0000, Color(0xFFEEEAE6)),
   ];
 
   /// Wallet
   /// Energy & value, Light. Electricity, savings and kWh earned: yellow and amber. Topic screen: up to 3 accent points in the topic colours, no red.
   static const walletBlend = GradientBlend.ambient;
   static const wallet = <MeshPoint>[
-    MeshPoint(0.0000, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.3300, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.6700, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 0.0000, Color(0xFFFFE4BF)),
-    MeshPoint(0.0000, 0.3300, Color(0xFFF6F4F2)),
-    MeshPoint(0.3300, 0.3300, Color(0xFFF6F4F2)),
-    MeshPoint(0.6700, 0.3300, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 0.3300, Color(0xFFF6F4F2)),
-    MeshPoint(0.0000, 0.6700, Color(0xFFF6F4F2)),
-    MeshPoint(0.3300, 0.6700, Color(0xFFF6F4F2)),
-    MeshPoint(0.6700, 0.6700, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 0.8000, Color(0xFFFFD596)),
-    MeshPoint(0.0000, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.3300, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.6700, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 1.0000, Color(0xFFF6F4F2)),
+    MeshPoint(0.0000, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.3300, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.6700, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 0.3300, Color(0xFFEEEAE6)),
+    MeshPoint(0.3300, 0.3300, Color(0xFFEEEAE6)),
+    MeshPoint(0.6700, 0.3300, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.3300, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 0.6700, Color(0xFFEEEAE6)),
+    MeshPoint(0.3300, 0.6700, Color(0xFFEEEAE6)),
+    MeshPoint(0.6700, 0.6700, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.8000, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 1.0000, Color(0xFFFFC981)),
+    MeshPoint(0.5580, 1.0000, Color(0xFFFDDCCE)),
+    MeshPoint(0.6700, 1.0000, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 1.0000, Color(0xFFEEEAE6)),
   ];
 
   /// Projekt
   /// People & care, Calm. Contact person, service, personal progress: pink, with amber only to point at the next step. People may be nervous or concentrating (contracts, payments, errors): up to 2 accent points, only at the edges, no red.
   static const projektBlend = GradientBlend.ambient;
   static const projekt = <MeshPoint>[
-    MeshPoint(0.0000, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.3300, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.6700, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 0.0000, Color(0xFFFFEDF0)),
-    MeshPoint(0.0000, 0.3300, Color(0xFFF6F4F2)),
-    MeshPoint(0.3300, 0.3000, Color(0xFFF6F4F2)),
-    MeshPoint(0.6700, 0.3000, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 0.3000, Color(0xFFF6F4F2)),
-    MeshPoint(0.0000, 0.6700, Color(0xFFF6F4F2)),
-    MeshPoint(0.3300, 0.6700, Color(0xFFF6F4F2)),
-    MeshPoint(0.7000, 0.6200, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 0.5700, Color(0xFFFFD596)),
-    MeshPoint(0.0000, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.3300, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.6700, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 1.0000, Color(0xFFF6F4F2)),
+    MeshPoint(0.0000, 0.0000, Color(0xFFFF543E)),
+    MeshPoint(0.3300, 0.0000, Color(0xFFFFC981)),
+    MeshPoint(0.6700, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 0.3300, Color(0xFFEEEAE6)),
+    MeshPoint(0.3300, 0.3000, Color(0xFFEEEAE6)),
+    MeshPoint(0.6700, 0.3000, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.3000, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 0.6700, Color(0xFFEEEAE6)),
+    MeshPoint(0.3300, 0.6700, Color(0xFFEEEAE6)),
+    MeshPoint(0.7000, 0.6200, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.5700, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 1.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.3579, 1.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.6700, 1.0000, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 1.0000, Color(0xFFEEEAE6)),
   ];
 
   /// Documents
   /// People & care, Calm. Contact person, service, personal progress: pink, with amber only to point at the next step. People may be nervous or concentrating (contracts, payments, errors): up to 2 accent points, only at the edges, no red.
   static const documentsBlend = GradientBlend.ambient;
   static const documents = <MeshPoint>[
-    MeshPoint(0.0000, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.3330, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.6670, 0.0000, Color(0xFFFFEDF0)),
-    MeshPoint(1.0000, 0.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.0000, 0.3330, Color(0xFFF6F4F2)),
-    MeshPoint(0.2100, 0.1800, Color(0xFFF6F4F2)),
-    MeshPoint(0.7900, 0.1800, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 0.4000, Color(0xFFFFD596)),
-    MeshPoint(0.0000, 0.6670, Color(0xFFF6F4F2)),
-    MeshPoint(0.2100, 0.8200, Color(0xFFF6F4F2)),
-    MeshPoint(0.7100, 0.8200, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 0.6670, Color(0xFFF6F4F2)),
-    MeshPoint(0.0000, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.3330, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(0.6670, 1.0000, Color(0xFFF6F4F2)),
-    MeshPoint(1.0000, 1.0000, Color(0xFFF6F4F2)),
+    MeshPoint(0.0000, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.3333, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.6667, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.0000, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 0.3333, Color(0xFFEEEAE6)),
+    MeshPoint(0.2100, 0.1800, Color(0xFFEEEAE6)),
+    MeshPoint(0.6392, 0.2949, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.2986, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 0.6667, Color(0xFFEEEAE6)),
+    MeshPoint(0.2100, 0.8200, Color(0xFFEEEAE6)),
+    MeshPoint(0.7100, 0.8200, Color(0xFFEEEAE6)),
+    MeshPoint(1.0000, 0.6667, Color(0xFFEEEAE6)),
+    MeshPoint(0.0000, 1.0000, Color(0xFFFDDCCE)),
+    MeshPoint(0.3333, 1.0000, Color(0xFFFFC981)),
+    MeshPoint(0.7042, 1.0000, Color(0xFFFDDCCE)),
+    MeshPoint(1.0000, 1.0000, Color(0xFFFFDCE1)),
   ];
 
 }

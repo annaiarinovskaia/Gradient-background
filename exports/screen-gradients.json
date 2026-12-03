@@ -6,20 +6,20 @@
     "drift": {
       "amplitudePercent": 10,
       "loopSeconds": 30,
-      "formula": "per point i, u = time / loopSeconds: dx = A*(0.65*sin(2pi*(u + h(i,1))) + 0.35*sin(2pi*(2u + h(i,2)))), dy = A*(0.65*sin(2pi*(u + h(i,3))) + 0.35*sin(2pi*(3u + h(i,4)))), h(a,b) = fract(sin(a*127.1 + b*311.7)*43758.5453). Positions only. All 16 points drift, border points included; where a border point moves inside the screen, the edge colour is stretched outward to the screen edge (no gaps)."
+      "formula": "per point i, u = time / loopSeconds: dx = A*(0.65*sin(2pi*(u + h(i,1))) + 0.35*sin(2pi*(2u + h(i,2)))), dy = A*(0.65*sin(2pi*(u + h(i,3))) + 0.35*sin(2pi*(3u + h(i,4)))), h(a,b) = fract(sin(a*127.1 + b*311.7)*43758.5453). Positions only. Border points stay on their edge."
     },
     "blends": {
       "ambient": {
-        "minSeconds": 6,
+        "minSeconds": 3,
         "endsOnBeat": "one of 4 beats per 30 s loop",
         "curve": "smootherstep"
       },
       "smooth": {
-        "seconds": 3,
+        "seconds": 1.5,
         "curve": "smootherstep"
       },
       "fast": {
-        "seconds": 0.7,
+        "seconds": 1,
         "curve": "easeInOutCubic"
       }
     },
@@ -32,31 +32,32 @@
     "list": [
       {
         "state": "error",
-        "color": "#ff7664",
+        "color": "#ff4b35",
         "strength": 0.6,
         "where": "all edges"
       },
       {
         "state": "warning",
-        "color": "#ffbc59",
+        "color": "#ffa725",
         "strength": 0.48,
         "where": "all edges"
       },
       {
         "state": "success",
-        "color": "#ffd49a",
+        "color": "#ffc77a",
         "strength": 0.45,
         "where": "bottom edge and lower sides"
       }
     ]
   },
-  "grain": 1.5,
+  "grain": 2,
   "palette": [
-    "#f6f4f2",
-    "#ffe4bf",
-    "#ffa99d",
-    "#ffedf0",
-    "#ffd596"
+    "#eeeae6",
+    "#ffc981",
+    "#ff543e",
+    "#ffdce1",
+    "#ffab30",
+    "#fddcce"
   ],
   "logic": "Colour = what the screen is about (topic). Amount of colour = how important it is (level). Position = follows the content: accents only in empty areas, never behind text, numbers or charts.",
   "screens": [
@@ -70,82 +71,82 @@
         {
           "x": 0,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#ff543e"
         },
         {
-          "x": 33,
+          "x": 40.84,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#ffdce1"
         },
         {
-          "x": 67,
+          "x": 66.67,
           "y": 0,
-          "color": "#ffd596"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
           "y": 0,
-          "color": "#ffe4bf"
+          "color": "#eeeae6"
         },
         {
           "x": 0,
-          "y": 33,
-          "color": "#f6f4f2"
+          "y": 23.47,
+          "color": "#eeeae6"
         },
         {
-          "x": 36,
-          "y": 32,
-          "color": "#f6f4f2"
+          "x": 11.57,
+          "y": 16.87,
+          "color": "#ffc981"
         },
         {
-          "x": 72,
-          "y": 34,
-          "color": "#ffa99d"
+          "x": 83.23,
+          "y": 44.34,
+          "color": "#eeeae6"
         },
         {
           "x": 100,
-          "y": 30,
-          "color": "#ffd596"
+          "y": 33.33,
+          "color": "#eeeae6"
         },
         {
           "x": 0,
-          "y": 66,
-          "color": "#f6f4f2"
+          "y": 66.67,
+          "color": "#eeeae6"
         },
         {
-          "x": 33,
-          "y": 68,
-          "color": "#f6f4f2"
+          "x": 21,
+          "y": 52,
+          "color": "#eeeae6"
         },
         {
-          "x": 70,
-          "y": 70,
-          "color": "#f6f4f2"
+          "x": 79,
+          "y": 52,
+          "color": "#eeeae6"
         },
         {
           "x": 100,
-          "y": 72,
-          "color": "#f6f4f2"
+          "y": 66.67,
+          "color": "#eeeae6"
         },
         {
           "x": 0,
           "y": 100,
-          "color": "#ffedf0"
+          "color": "#eeeae6"
         },
         {
-          "x": 33,
+          "x": 33.33,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
-          "x": 67,
+          "x": 66.67,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#fddcce"
         }
       ]
     },
@@ -159,82 +160,82 @@
         {
           "x": 0,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
-          "x": 33.3,
+          "x": 33.33,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
-          "x": 66.7,
+          "x": 66.42,
           "y": 0,
-          "color": "#ffd596"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 0,
-          "y": 33.3,
-          "color": "#f6f4f2"
+          "y": 33.33,
+          "color": "#eeeae6"
         },
         {
           "x": 21,
           "y": 38,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 75,
           "y": 38,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
-          "y": 33.3,
-          "color": "#f6f4f2"
+          "y": 33.33,
+          "color": "#eeeae6"
         },
         {
           "x": 0,
-          "y": 66.7,
-          "color": "#ffd596"
+          "y": 66.67,
+          "color": "#eeeae6"
         },
         {
           "x": 21,
           "y": 77,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
-          "x": 75,
-          "y": 77,
-          "color": "#f6f4f2"
+          "x": 84.46,
+          "y": 74.42,
+          "color": "#eeeae6"
         },
         {
           "x": 100,
-          "y": 66.7,
-          "color": "#f6f4f2"
+          "y": 86.2,
+          "color": "#eeeae6"
         },
         {
           "x": 0,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
-          "x": 33.3,
+          "x": 33.33,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
-          "x": 66.7,
+          "x": 61.57,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#fddcce"
         },
         {
           "x": 100,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#ffab30"
         }
       ]
     },
@@ -243,87 +244,87 @@
       "topic": "energy",
       "level": "light",
       "why": "Energy & value, Light. Electricity, savings and kWh earned: yellow and amber. Topic screen: up to 3 accent points in the topic colours, no red.",
-      "blend": "ambient",
+      "blend": "fast",
       "points": [
         {
           "x": 0,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 33,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
-          "x": 67,
+          "x": 66.12,
           "y": 0,
-          "color": "#ffe4bf"
+          "color": "#ffc981"
         },
         {
           "x": 100,
           "y": 0,
-          "color": "#ffd596"
+          "color": "#fddcce"
         },
         {
           "x": 0,
           "y": 33,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 33,
           "y": 26,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
-          "x": 76,
-          "y": 18,
-          "color": "#ffe4bf"
+          "x": 62.89,
+          "y": 16.72,
+          "color": "#eeeae6"
         },
         {
           "x": 100,
-          "y": 30,
-          "color": "#f6f4f2"
+          "y": 21.95,
+          "color": "#eeeae6"
         },
         {
           "x": 0,
           "y": 67,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
-          "x": 33,
-          "y": 67,
-          "color": "#f6f4f2"
+          "x": 11.96,
+          "y": 88.1,
+          "color": "#eeeae6"
         },
         {
           "x": 67,
           "y": 67,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
           "y": 67,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 0,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#fddcce"
         },
         {
-          "x": 33,
+          "x": 17.84,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 67,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         }
       ]
     },
@@ -337,82 +338,82 @@
         {
           "x": 0,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 33,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 67,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
           "y": 0,
-          "color": "#ffe4bf"
+          "color": "#eeeae6"
         },
         {
           "x": 0,
           "y": 33,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 33,
           "y": 33,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 67,
           "y": 33,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
           "y": 33,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 0,
           "y": 67,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 33,
           "y": 67,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 67,
           "y": 67,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
           "y": 80,
-          "color": "#ffd596"
+          "color": "#eeeae6"
         },
         {
           "x": 0,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#ffc981"
         },
         {
-          "x": 33,
+          "x": 55.8,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#fddcce"
         },
         {
           "x": 67,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         }
       ]
     },
@@ -426,82 +427,82 @@
         {
           "x": 0,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#ff543e"
         },
         {
           "x": 33,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#ffc981"
         },
         {
           "x": 67,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
           "y": 0,
-          "color": "#ffedf0"
+          "color": "#eeeae6"
         },
         {
           "x": 0,
           "y": 33,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 33,
           "y": 30,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 67,
           "y": 30,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
           "y": 30,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 0,
           "y": 67,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 33,
           "y": 67,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 70,
           "y": 62,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
           "y": 57,
-          "color": "#ffd596"
+          "color": "#eeeae6"
         },
         {
           "x": 0,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
-          "x": 33,
+          "x": 35.79,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 67,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         }
       ]
     },
@@ -515,82 +516,82 @@
         {
           "x": 0,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
-          "x": 33.3,
+          "x": 33.33,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
-          "x": 66.7,
+          "x": 66.67,
           "y": 0,
-          "color": "#ffedf0"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
           "y": 0,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 0,
-          "y": 33.3,
-          "color": "#f6f4f2"
+          "y": 33.33,
+          "color": "#eeeae6"
         },
         {
           "x": 21,
           "y": 18,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
-          "x": 79,
-          "y": 18,
-          "color": "#f6f4f2"
+          "x": 63.92,
+          "y": 29.49,
+          "color": "#eeeae6"
         },
         {
           "x": 100,
-          "y": 40,
-          "color": "#ffd596"
+          "y": 29.86,
+          "color": "#eeeae6"
         },
         {
           "x": 0,
-          "y": 66.7,
-          "color": "#f6f4f2"
+          "y": 66.67,
+          "color": "#eeeae6"
         },
         {
           "x": 21,
           "y": 82,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 71,
           "y": 82,
-          "color": "#f6f4f2"
+          "color": "#eeeae6"
         },
         {
           "x": 100,
-          "y": 66.7,
-          "color": "#f6f4f2"
+          "y": 66.67,
+          "color": "#eeeae6"
         },
         {
           "x": 0,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#fddcce"
         },
         {
-          "x": 33.3,
+          "x": 33.33,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#ffc981"
         },
         {
-          "x": 66.7,
+          "x": 70.42,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#fddcce"
         },
         {
           "x": 100,
           "y": 100,
-          "color": "#f6f4f2"
+          "color": "#ffdce1"
         }
       ]
     }

@@ -133,17 +133,20 @@ input[type='range'] { width: 100%; accent-color: var(--accent); }
   height: 844px;
   transform-origin: 0 0;
   border-radius: 48px;
-  overflow: hidden;
+  /* Not clipped here: the point handles on the edges and corners must stay visible.
+     The gradient and the screen image are rounded themselves (below). */
+  overflow: visible;
   box-shadow: 0 0 0 10px #0d0d10, 0 30px 60px rgb(0 0 0 / 0.25);
   background: #fff;
   isolation: isolate;
 }
 .phone.drop { outline: 3px dashed var(--accent); outline-offset: 12px; }
-.phone canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.phone canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: inherit; }
 #glFade { opacity: 0; }
 .phone img {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; object-position: top;
+  border-radius: inherit;
   mix-blend-mode: var(--ui-blend, multiply);
   filter: opacity(var(--ui-opacity, 1));
   opacity: 0;
