@@ -1,6 +1,6 @@
 # Gradient background
 
-A browser tool for designing the animated mesh-gradient backgrounds of the GALVANY app: one gradient per screen, a smooth morph when the user switches screens, and a reaction to error, warning and success states. Everything runs in the browser (WebGL2); there is no backend.
+A browser tool for designing the animated mesh-gradient backgrounds of the GALVANY app: one gradient per screen, a slow drift while a screen is open, a blend when the user switches screens, and a reaction to error, warning and success states. Everything runs in the browser (WebGL2); there is no backend.
 
 ## Run
 
@@ -25,8 +25,8 @@ Needs Node 20+ and a browser with WebGL2.
 - **Palette:** shared by all screens. The label under each colour says what it stands for (Base, Brand red, Energy yellow, Amber, People pink).
 - **White overlay:** softens every colour, exactly like a white layer at that opacity in Figma.
 - **Screen image:** *Cut out screen background* removes the screen's own background colour (detected automatically), so cards and text stay solid and the gradient shows only behind them.
-- **Preview:** click through the screens to see the morph. *Simulate reduced motion* shows the crossfade used when the system setting is on.
-- **States:** Normal, Error, Warning, Success above the phone, on whichever screen is showing.
+- **Two modes (P switches):** *Design* sets up colours and how each gradient looks; the gradient holds still. *Motion* plays the drift and the blends: pick each screen's blend, *Replay blend*, tune drift and blend sliders, try the states. *Simulate reduced motion* shows the crossfade used when the system setting is on.
+- **States (Motion mode):** Normal, Error, Warning, Success above the phone, on whichever screen is showing.
 - **Export:** *Hand-off JSON* and *Flutter (Dart)* contain the final colours, positions, reasons, transition and state settings. *Save project* / *Load project* share a project file. The project also saves itself in the browser (screen images in IndexedDB; they are not part of the project file).
 
 ## The gradient logic
@@ -52,22 +52,27 @@ Needs Node 20+ and a browser with WebGL2.
 
 ## Motion
 
-| | Duration | Curve |
-|---|---|---|
-| Screen to screen | 400 ms | `cubic-bezier(0.77, 0, 0.175, 1)` (strong ease-in-out) |
-| State appears | 400 ms | `cubic-bezier(0.23, 1, 0.32, 1)` (strong ease-out) |
-| State back to normal | 700 ms | strong ease-in-out |
-| Reduced motion | 200 ms | crossfade, nothing moves |
+Taken from the colleague's Background Blend Prototype; every value is a slider in the Motion panel.
 
+| | Value |
+|---|---|
+| Drift | each point wanders on two sine waves, 10 % of the screen, one loop per 30 s. Plays in Motion mode; in Design the gradient holds still |
+| Blend: ambient | at least 6 s, ends on the next drift beat (4 per loop), so 6–13.5 s; smootherstep |
+| Blend: smooth | 3 s, smootherstep |
+| Blend: fast | 0.7 s, ease-in-out cubic |
+| State appears / back to normal | fast blend / smooth blend |
+| Reduced motion | no drift, 200 ms crossfade |
+
+- Each screen picks its blend type; the default is ambient, like the prototype.
 - Points move linearly; colours blend in OKLab, so mixes don't go grey.
-- A new tap mid-morph continues from the frame on screen instead of restarting.
+- A new tap mid-blend continues from the frame on screen instead of restarting.
 - States gather colour at the screen edges (error red, warning amber, success yellow from the bottom only) and reset when the screen changes.
 - The gradient is never the only signal: the screen must still say what happened.
 
 ## Code
 
 - `src/mesh/mesh.ts`: the WebGL mesh renderer from [mesh-gradient-tool](https://github.com/ChristianZschunke/mesh-gradient-tool) by Christian Zschunke, unchanged.
-- `src/main.ts`: the app UI, morph and states wiring.
+- `src/main.ts`: the app UI, drift, blends and states wiring.
 - `src/project.ts`: project data, validation, storage and the JSON/Dart exports.
 - `src/rules.ts`: topics, levels, rule checks and the content-aware suggestion.
 - `src/states.ts`: error, warning and success states.

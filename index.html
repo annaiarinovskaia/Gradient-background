@@ -23,10 +23,10 @@
       <main class="stage">
         <div class="toolbar">
           <div class="segmented" role="tablist">
-            <button id="modeEdit" class="on">Edit</button>
-            <button id="modePreview">Preview</button>
+            <button id="modeEdit" class="on" title="Set up the colours and how each gradient looks (P switches)">Design</button>
+            <button id="modePreview" title="See how the gradients move and adjust the movement (P switches)">Motion</button>
           </div>
-          <div class="segmented states" id="stateBar" title="Preview how the gradient reacts to a state on this screen"></div>
+          <div class="segmented states" data-mode="motion" id="stateBar" title="Preview how the gradient reacts to a state on this screen"></div>
           <div class="nav">
             <button id="prev" aria-label="Previous screen">‹</button>
             <span id="screenLabel"></span>
@@ -47,7 +47,7 @@
       </main>
 
       <aside class="panel right">
-        <section>
+        <section data-mode="design">
           <h2>Palette</h2>
           <div id="palette" class="swatches"></div>
           <div class="row">
@@ -57,14 +57,15 @@
           <p class="hint">Shared by all screens. Click a swatch to change it. The label under each colour says what it stands for; topics pick colours by these labels.</p>
         </section>
 
-        <section>
+        <section data-mode="design">
           <h2>Tone</h2>
           <label class="slider">White overlay <input id="toneWhite" type="range" min="0" max="90" step="1" /><output></output></label>
           <p class="hint tight">Softens every colour, like a white layer on top at this opacity. Applies to all screens.</p>
           <div id="tonedPreview" class="toned"></div>
+          <label class="slider">Grain <input id="grain" type="range" min="0" max="4" step="0.5" /><output></output></label>
         </section>
 
-        <section>
+        <section data-mode="design">
           <h2>This screen</h2>
           <label class="field">Name <input id="screenName" type="text" /></label>
           <div class="pair">
@@ -89,7 +90,7 @@
           </div>
         </section>
 
-        <section>
+        <section data-mode="design">
           <h2>Screen image</h2>
           <label class="inline"><input id="showUi" type="checkbox" /> Show screen UI on top</label>
           <label class="field">Gradient behind the screen
@@ -114,17 +115,28 @@
           </div>
         </section>
 
-        <section>
-          <h2>Transition</h2>
-          <label class="slider">Duration <input id="duration" type="range" min="0" max="1000" step="20" /><output></output></label>
-          <label class="field">Curve <select id="curve"></select></label>
-          <label class="inline"><input id="reduced" type="checkbox" /> Simulate reduced motion (crossfade)</label>
+        <section data-mode="motion">
+          <h2>Motion</h2>
+          <p class="hint tight">Tap the phone (left third = back) or the chips below to switch screens and watch the blend.</p>
+          <label class="field"><span id="blendLabel">This screen blends in</span> <select id="blend"></select></label>
+          <div class="row">
+            <button id="replay" class="primary">Replay blend</button>
+            <label class="inline"><input id="showUiMotion" type="checkbox" /> Show screen UI</label>
+          </div>
+          <div class="sub">Drift (the gradient moves on its own)</div>
+          <label class="inline"><input id="drift" type="checkbox" /> Drift while a screen is open</label>
+          <label class="slider">Amplitude <input id="amplitude" type="range" min="0" max="25" step="0.5" /><output></output></label>
+          <label class="slider">Loop <input id="loopSeconds" type="range" min="5" max="120" step="1" /><output></output></label>
+          <p class="hint tight">In Design the gradient holds still, so the points stay under your cursor.</p>
+          <div class="sub">Blends (screen to screen)</div>
+          <label class="slider">Ambient, at least <input id="ambientMin" type="range" min="1" max="20" step="0.5" /><output></output></label>
+          <label class="slider">Smooth <input id="smoothSec" type="range" min="0.5" max="10" step="0.1" /><output></output></label>
+          <label class="slider">Fast <input id="fastSec" type="range" min="0.1" max="3" step="0.05" /><output></output></label>
+          <p class="hint tight">Values from the Background Blend Prototype. Ambient ends on the next beat of the drift loop, so it takes 6–13.5 s with the defaults.</p>
+          <label class="inline"><input id="reduced" type="checkbox" /> Simulate reduced motion (no drift, crossfade)</label>
           <div class="sub">States (error, warning, success)</div>
           <label class="slider">Intensity <input id="stateIntensity" type="range" min="0" max="100" step="5" /><output></output></label>
-          <label class="slider">Appear <input id="stateIn" type="range" min="0" max="1000" step="20" /><output></output></label>
-          <label class="slider">Back to normal <input id="stateOut" type="range" min="0" max="1500" step="20" /><output></output></label>
-          <p class="hint tight">The colour gathers at the screen edges, so content stays readable. The gradient is never the only signal: the screen must still say what happened.</p>
-          <label class="slider">Grain <input id="grain" type="range" min="0" max="4" step="0.5" /><output></output></label>
+          <p class="hint tight">A state appears with the fast blend and goes back to normal with the smooth one. The colour gathers at the screen edges, so content stays readable. The gradient is never the only signal: the screen must still say what happened.</p>
         </section>
 
         <section>

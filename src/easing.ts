@@ -1,11 +1,14 @@
 /**
  * Transition curves. Values come from the motion skill's token table, not invented:
- *  - inOut: strong ease-in-out, the default for something morphing in place on screen
+ *  - gentle: ease-in-out cubic (Flutter Curves.easeInOutCubic), the default for the
+ *    background morph: the colour visibly flows instead of jumping in the middle
+ *  - inOut: strong ease-in-out, packs the change into the middle (states use it to settle)
  *  - out:   strong ease-out, feels snappier (starts fast)
  *  - drawer: iOS-like drawer curve, closest to a native push
  */
 export const CURVES = {
-  inOut: { label: 'Strong ease-in-out (default)', bezier: [0.77, 0, 0.175, 1] },
+  gentle: { label: 'Gentle ease-in-out (default)', bezier: [0.645, 0.045, 0.355, 1] },
+  inOut: { label: 'Strong ease-in-out', bezier: [0.77, 0, 0.175, 1] },
   out: { label: 'Strong ease-out', bezier: [0.23, 1, 0.32, 1] },
   drawer: { label: 'iOS drawer', bezier: [0.32, 0.72, 0, 1] },
 } as const
@@ -50,3 +53,19 @@ export function curveFn(id: CurveId) {
 export function cssCurve(id: CurveId) {
   return `cubic-bezier(${CURVES[id].bezier.join(', ')})`
 }
+
+/** Smootherstep (Perlin): the prototype's curve for ambient and smooth blends */
+export const smootherstep = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
+/** Ease-in-out cubic, exact (Flutter Curves.easeInOutCubic): the prototype's fast blend */
+export const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+
+/**
+ * Blend types from the Background Blend Prototype. Each screen picks one;
+ * the durations live in project.motion.
+ */
+export const BLENDS = {
+  ambient: { label: 'Ambient (slow, ends on the drift beat)', ease: smootherstep },
+  smooth: { label: 'Smooth', ease: smootherstep },
+  fast: { label: 'Fast (alerts)', ease: easeInOutCubic },
+} as const
+export type Blend = keyof typeof BLENDS

@@ -1,18 +1,34 @@
 {
   "format": "galvany-screen-gradients",
   "version": 1,
-  "note": "4x4 mesh, row-major. x/y in percent of the screen. Colours are final sRGB (tone applied). Render with the mesh-gradient-tool shader; morph by interpolating points (position linearly, colour in OKLab).",
-  "transition": {
-    "durationMs": 400,
-    "curve": "inOut",
-    "reducedMotion": "crossfade, 200 ms, no movement"
+  "note": "4x4 mesh, row-major. x/y in percent of the screen. Colours are final sRGB (tone applied). Render with the mesh-gradient-tool shader; blend by interpolating points (position linearly, colour in OKLab). Motion follows the Background Blend Prototype.",
+  "motion": {
+    "drift": {
+      "amplitudePercent": 10,
+      "loopSeconds": 30,
+      "formula": "per point i, u = time / loopSeconds: dx = A*(0.65*sin(2pi*(u + h(i,1))) + 0.35*sin(2pi*(2u + h(i,2)))), dy = A*(0.65*sin(2pi*(u + h(i,3))) + 0.35*sin(2pi*(3u + h(i,4)))), h(a,b) = fract(sin(a*127.1 + b*311.7)*43758.5453). Positions only; border points stay on their edge."
+    },
+    "blends": {
+      "ambient": {
+        "minSeconds": 6,
+        "endsOnBeat": "one of 4 beats per 30 s loop",
+        "curve": "smootherstep"
+      },
+      "smooth": {
+        "seconds": 3,
+        "curve": "smootherstep"
+      },
+      "fast": {
+        "seconds": 0.7,
+        "curve": "easeInOutCubic"
+      }
+    },
+    "reducedMotion": "no drift; every change crossfades in 200 ms"
   },
   "states": {
     "note": "A state is a layer on the current screen: its colour is mixed into the edge points (corners fully), the middle stays calm. It resets when the screen changes. The message on screen must still say what happened.",
-    "enterMs": 400,
-    "enterCurve": "out",
-    "exitMs": 700,
-    "exitCurve": "inOut",
+    "enter": "fast blend",
+    "exit": "smooth blend",
     "list": [
       {
         "state": "error",
@@ -49,6 +65,7 @@
       "topic": "brand",
       "level": "strong",
       "why": "Brand / overview, Strong. The GALVANY promise (warmth, Free Heat, welcome). The full mix, red leading. Overview or rare good-news moment: up to 5 accent points, red allowed.",
+      "blend": "ambient",
       "points": [
         {
           "x": 0,
@@ -137,6 +154,7 @@
       "topic": "heat",
       "level": "light",
       "why": "Heat, Light. Heat and the heating system: red and amber. Topic screen: up to 3 accent points in the topic colours, no red.",
+      "blend": "ambient",
       "points": [
         {
           "x": 0,
@@ -225,6 +243,7 @@
       "topic": "energy",
       "level": "light",
       "why": "Energy & value, Light. Electricity, savings and kWh earned: yellow and amber. Topic screen: up to 3 accent points in the topic colours, no red.",
+      "blend": "ambient",
       "points": [
         {
           "x": 0,
@@ -313,6 +332,7 @@
       "topic": "energy",
       "level": "light",
       "why": "Energy & value, Light. Electricity, savings and kWh earned: yellow and amber. Topic screen: up to 3 accent points in the topic colours, no red.",
+      "blend": "ambient",
       "points": [
         {
           "x": 0,
@@ -401,6 +421,7 @@
       "topic": "people",
       "level": "calm",
       "why": "People & care, Calm. Contact person, service, personal progress: pink, with amber only to point at the next step. People may be nervous or concentrating (contracts, payments, errors): up to 2 accent points, only at the edges, no red.",
+      "blend": "ambient",
       "points": [
         {
           "x": 0,
@@ -489,6 +510,7 @@
       "topic": "people",
       "level": "calm",
       "why": "People & care, Calm. Contact person, service, personal progress: pink, with amber only to point at the next step. People may be nervous or concentrating (contracts, payments, errors): up to 2 accent points, only at the edges, no red.",
+      "blend": "ambient",
       "points": [
         {
           "x": 0,

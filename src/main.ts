@@ -2,7 +2,7 @@ import './style.css'
 import { MeshRenderer, effectivePosition, type RGB } from './mesh/mesh'
 import { GALVANY_PALETTE, defaultProject, galvanyLayout, getImage, handoffDart, handoffJson, loadProject, putImage, randomLayout, sanitize, saveProject, tonedPalette, uid, type Project, type Screen } from './project'
 import { hexToRgb, labToRgb, lerp, rgbToLab, type Lab } from './color'
-import { CURVES, cssCurve, curveFn, type CurveId } from './easing'
+import { BLENDS, cssCurve, type Blend } from './easing'
 import { cutOut, detectBackground } from './cutout'
 import { STATES, STATE_KEYS, applyState, type ViewState } from './states'
 import { GALVANY_ROLES, LEVELS, ROLE_LABELS, TOPICS, checkScreen, countAccents, emptinessMap, rationale, suggestLayout, type ColorRole, type Level, type Topic } from './rules'
@@ -65,6 +65,8 @@ function draw(r: MeshRenderer, f: Frame) {
 }
 
 let viewState: ViewState = 'normal'
+/** The screen shown before this one, for Replay blend */
+let prevIndex = -1
 /** What the phone should show now: the current screen with the state on top */
 const view = () => applyState(frameFor(screen()), project, viewState)
 
@@ -72,8 +74,66 @@ let shown: Frame = frameFor(screen())
 let raf = 0
 let fadeTimer = 0
 
+/**
+ * Motion follows the colleague's Background Blend Prototype:
+ *  - drift: while a screen is open, every point wanders on two sine waves with its own
+ *    phase (positions only; the renderer keeps border points on their edge)
+ *  - blends: ambient (ends on a beat of the drift loop, at least ambientMinSeconds),
+ *    smooth and fast. A new blend mid-blend starts from the frame on screen.
+ * Colours blend in OKLab (the prototype uses linear RGB) so mixes don't go grey.
+ */
+type Transition = { from: Frame; to: Frame; start: number; end: number; ease: (t: number) => number }
+let transition: Transition | null = null
+/** Drift clock in loops (u in the prototype); only advances while the drift is visible */
+let loopPos = 0
+let lastTick = 0
+
+const hash = (a: number, b: number) => {
+  const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
+  return n - Math.floor(n)
+}
+const TAU = Math.PI * 2
+const driftOn = () => project.motion.drift && project.motion.amplitude > 0 && mode === 'preview' && !reducedMotion()
+
+/** The frame plus the drift offsets */
+function drifted(f: Frame): Frame {
+  if (!driftOn()) return f
+  const A = project.motion.amplitude
+  const u = loopPos
+  return f.map((p, i) => ({
+    ...p,
+    x: p.x + A * (0.65 * Math.sin(TAU * (u + hash(i, 1))) + 0.35 * Math.sin(TAU * (2 * u + hash(i, 2)))),
+    y: p.y + A * (0.65 * Math.sin(TAU * (u + hash(i, 3))) + 0.35 * Math.sin(TAU * (3 * u + hash(i, 4)))),
+  }))
+}
+
+function tick(now: number) {
+  raf = 0
+  const dt = lastTick ? Math.min(0.1, (now - lastTick) / 1000) : 0
+  lastTick = now
+  if (driftOn()) loopPos += dt / project.motion.loopSeconds
+  if (transition) {
+    const tr = transition
+    const t = Math.min(1, Math.max(0, (now - tr.start) / (tr.end - tr.start)))
+    const e = tr.ease(t)
+    shown = tr.from.map((a, i) => {
+      const b = tr.to[i]
+      return { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), lab: [lerp(a.lab[0], b.lab[0], e), lerp(a.lab[1], b.lab[1], e), lerp(a.lab[2], b.lab[2], e)] as Lab }
+    })
+    if (t >= 1) transition = null
+  }
+  draw(base, drifted(shown))
+  if (transition || driftOn()) raf = requestAnimationFrame(tick)
+  else lastTick = 0
+}
+
+/** Starts the frame loop if something needs to move (drift switched on, a blend started) */
+function wake() {
+  if (!raf) raf = requestAnimationFrame(tick)
+}
+
 function stopMotion() {
-  cancelAnimationFrame(raf)
+  transition = null
   clearTimeout(fadeTimer)
   glFade.style.transition = 'none'
   glFade.style.opacity = '0'
@@ -83,33 +143,32 @@ function stopMotion() {
 function snap(f: Frame) {
   stopMotion()
   shown = f
-  draw(base, shown)
+  draw(base, drifted(shown))
+  wake()
+}
+
+/** How long a blend of this type takes from now, in ms */
+function blendMs(type: Blend): number {
+  const m = project.motion
+  if (type === 'fast') return m.fastSeconds * 1000
+  if (type === 'smooth') return m.smoothSeconds * 1000
+  // Ambient: at least the minimum, then on to the next beat of the drift loop
+  const loopMs = m.loopSeconds * 1000
+  const nowLoops = loopPos
+  const endLoops = Math.ceil((nowLoops + m.ambientMinSeconds / m.loopSeconds) * m.keyframes - 1e-9) / m.keyframes
+  return (endLoops - nowLoops) * loopMs
 }
 
 /**
- * Morph from whatever is on screen now to the target. A new call mid-morph
+ * Blend from whatever is on screen now to the target. A new call mid-blend
  * retargets from the current in-between frame, so rapid taps never jump.
  */
-function morphTo(to: Frame, opts: { duration?: number; curve?: CurveId } = {}) {
-  const duration = opts.duration ?? project.transition.duration
-  const curve = opts.curve ?? project.transition.curve
-  if (duration === 0) return snap(to)
+function morphTo(to: Frame, type: Blend = 'fast') {
   if (reducedMotion()) return crossfadeTo(to)
   stopMotion()
-  const from = shown
-  const ease = curveFn(curve)
   const start = performance.now()
-  const tick = (now: number) => {
-    const t = Math.min(1, (now - start) / duration)
-    const e = ease(t)
-    shown = from.map((a, i) => {
-      const b = to[i]
-      return { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), lab: [lerp(a.lab[0], b.lab[0], e), lerp(a.lab[1], b.lab[1], e), lerp(a.lab[2], b.lab[2], e)] as Lab }
-    })
-    draw(base, shown)
-    if (t < 1) raf = requestAnimationFrame(tick)
-  }
-  raf = requestAnimationFrame(tick)
+  transition = { from: shown, to, start, end: start + Math.max(1, blendMs(type)), ease: BLENDS[type].ease }
+  wake()
 }
 
 /** Reduced motion: nothing moves, the new gradient fades in over the old one (200 ms) */
@@ -180,7 +239,7 @@ function showImage(animate: boolean) {
   $('empty').hidden = !!url || mode === 'preview'
   next.style.zIndex = '3'
   prev.style.zIndex = '2'
-  const ms = reducedMotion() ? CROSSFADE_MS : Math.min(250, project.transition.duration)
+  const ms = reducedMotion() ? CROSSFADE_MS : 250
   if (!url) {
     next.hidden = true
     next.removeAttribute('src')
@@ -227,10 +286,11 @@ function goTo(index: number) {
   const n = project.screens.length
   const i = ((index % n) + n) % n
   if (i === current) return
+  prevIndex = current
   current = i
   selectedPoint = null
   viewState = 'normal'
-  morphTo(view())
+  morphTo(view(), screen().blend ?? 'ambient')
   showImage(true)
   renderUi()
 }
@@ -469,7 +529,9 @@ function renderScreens() {
     if (s.topic && s.level) {
       const meta = document.createElement('span')
       meta.className = 'meta' + (checkScreen(s.points, project.roles, s.topic, s.level).length ? ' warn' : '')
-      meta.textContent = `${TOPICS[s.topic].label} · ${LEVELS[s.level].label}`
+      meta.textContent = mode === 'preview'
+        ? `${TOPICS[s.topic].label} · ${s.blend ?? 'ambient'} blend`
+        : `${TOPICS[s.topic].label} · ${LEVELS[s.level].label}`
       label.append(meta)
     }
     li.append(thumb, label, tools)
@@ -713,10 +775,16 @@ function renderSettings() {
   const op = $<HTMLInputElement>('uiOpacity')
   op.value = String(o.opacity)
   ;(op.nextElementSibling as HTMLOutputElement).textContent = Math.round(o.opacity * 100) + '%'
-  const d = $<HTMLInputElement>('duration')
-  d.value = String(project.transition.duration)
-  ;(d.nextElementSibling as HTMLOutputElement).textContent = project.transition.duration + ' ms'
-  $<HTMLSelectElement>('curve').value = project.transition.curve
+  const m = project.motion
+  $<HTMLInputElement>('drift').checked = m.drift
+  setSlider('amplitude', m.amplitude, m.amplitude + '%')
+  setSlider('loopSeconds', m.loopSeconds, m.loopSeconds + ' s')
+  setSlider('ambientMin', m.ambientMinSeconds, m.ambientMinSeconds + ' s')
+  setSlider('smoothSec', m.smoothSeconds, m.smoothSeconds + ' s')
+  setSlider('fastSec', m.fastSeconds, m.fastSeconds + ' s')
+  $<HTMLSelectElement>('blend').value = screen().blend ?? 'ambient'
+  $('blendLabel').textContent = `${screen().name} blends in`
+  $<HTMLInputElement>('showUiMotion').checked = o.show
   const g = $<HTMLInputElement>('grain')
   g.value = String(project.grain)
   ;(g.nextElementSibling as HTMLOutputElement).textContent = String(project.grain)
@@ -724,19 +792,19 @@ function renderSettings() {
   const si = $<HTMLInputElement>('stateIntensity')
   si.value = String(project.states.intensity)
   ;(si.nextElementSibling as HTMLOutputElement).textContent = project.states.intensity + '%'
-  const sin = $<HTMLInputElement>('stateIn')
-  sin.value = String(project.states.inMs)
-  ;(sin.nextElementSibling as HTMLOutputElement).textContent = project.states.inMs + ' ms'
-  const sout = $<HTMLInputElement>('stateOut')
-  sout.value = String(project.states.outMs)
-  ;(sout.nextElementSibling as HTMLOutputElement).textContent = project.states.outMs + ' ms'
   applyOverlayStyle()
+}
+
+function setSlider(id: string, v: number, label: string) {
+  const el = $<HTMLInputElement>(id)
+  el.value = String(v)
+  ;(el.nextElementSibling as HTMLOutputElement).textContent = label
 }
 
 // ---- wiring ----------------------------------------------------------------------------
 
-$<HTMLSelectElement>('curve').innerHTML = (Object.keys(CURVES) as CurveId[])
-  .map((id) => `<option value="${id}">${CURVES[id].label}</option>`)
+$<HTMLSelectElement>('blend').innerHTML = (Object.keys(BLENDS) as Blend[])
+  .map((id) => `<option value="${id}">${BLENDS[id].label}</option>`)
   .join('')
 
 const onInput = (id: string, fn: (el: HTMLInputElement) => void) =>
@@ -850,17 +918,42 @@ onInput('tolerance', (el) => {
   refreshAllCutouts()
 })
 onInput('uiOpacity', (el) => ((project.overlay.opacity = +el.value), commit(), renderSettings()))
-onInput('duration', (el) => ((project.transition.duration = +el.value), commit(), renderSettings()))
-$<HTMLSelectElement>('curve').addEventListener('change', (e) => {
-  project.transition.curve = (e.currentTarget as HTMLSelectElement).value as CurveId
+$<HTMLSelectElement>('blend').addEventListener('change', (e) => {
+  screen().blend = (e.currentTarget as HTMLSelectElement).value as Blend
   commit()
+  renderScreens()
+  replay()
 })
-/** States: enter fast and decelerating, leave a bit slower */
+/** Plays the arrival on this screen again: from the previous screen's gradient, with this screen's blend */
+function replay() {
+  const n = project.screens.length
+  const from = project.screens[prevIndex >= 0 && prevIndex !== current ? prevIndex : (current - 1 + n) % n]
+  if (!from || from === screen()) return
+  snap(frameFor(from))
+  morphTo(view(), screen().blend ?? 'ambient')
+}
+$('replay').addEventListener('click', replay)
+$<HTMLInputElement>('showUiMotion').addEventListener('change', (e) => {
+  project.overlay.show = (e.currentTarget as HTMLInputElement).checked
+  commit()
+  renderSettings()
+})
+$<HTMLInputElement>('drift').addEventListener('change', (e) => {
+  project.motion.drift = (e.currentTarget as HTMLInputElement).checked
+  commit()
+  wake()
+})
+onInput('amplitude', (el) => ((project.motion.amplitude = +el.value), commit(), renderSettings(), wake()))
+onInput('loopSeconds', (el) => ((project.motion.loopSeconds = +el.value), commit(), renderSettings()))
+onInput('ambientMin', (el) => ((project.motion.ambientMinSeconds = +el.value), commit(), renderSettings()))
+onInput('smoothSec', (el) => ((project.motion.smoothSeconds = +el.value), commit(), renderSettings()))
+onInput('fastSec', (el) => ((project.motion.fastSeconds = +el.value), commit(), renderSettings()))
+/** States: appear with the fast blend (like the prototype's Alert), settle back with the smooth one */
 function setState(next: ViewState) {
   if (next === viewState) return
   const leaving = next === 'normal'
   viewState = next
-  morphTo(view(), leaving ? { duration: project.states.outMs, curve: 'inOut' } : { duration: project.states.inMs, curve: 'out' })
+  morphTo(view(), leaving ? 'smooth' : 'fast')
   renderUi(false)
 }
 const stateBar = $('stateBar')
@@ -872,11 +965,12 @@ stateBar.addEventListener('click', (e) => {
   if (b?.dataset.state) setState(b.dataset.state as ViewState)
 })
 onInput('stateIntensity', (el) => ((project.states.intensity = +el.value), commit(), renderSettings(), snap(view())))
-onInput('stateIn', (el) => ((project.states.inMs = +el.value), commit(), renderSettings()))
-onInput('stateOut', (el) => ((project.states.outMs = +el.value), commit(), renderSettings()))
 
 onInput('grain', (el) => ((project.grain = +el.value), commit(), renderSettings(), snap(view())))
-$<HTMLInputElement>('reduced').addEventListener('change', (e) => (simulateReduced = (e.currentTarget as HTMLInputElement).checked))
+$<HTMLInputElement>('reduced').addEventListener('change', (e) => {
+  simulateReduced = (e.currentTarget as HTMLInputElement).checked
+  wake()
+})
 
 $<HTMLInputElement>('setImage').addEventListener('change', async (e) => {
   const file = (e.currentTarget as HTMLInputElement).files?.[0]
@@ -949,6 +1043,13 @@ function setMode(m: typeof mode) {
   mode = m
   selectedPoint = null
   renderUi(false)
+  // Drift runs in Preview only (in Edit the handles must sit on the points); settle back when leaving
+  if (m === 'edit') {
+    // States are a Motion thing: Design always shows the plain gradient
+    viewState = 'normal'
+    snap(view())
+    renderUi(false)
+  } else wake()
 }
 $('modeEdit').addEventListener('click', () => setMode('edit'))
 $('modePreview').addEventListener('click', () => setMode('preview'))

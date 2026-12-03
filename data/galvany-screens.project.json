@@ -110,7 +110,8 @@
             "y": 100,
             "c": 0
           }
-        ]
+        ],
+        "blend": "ambient"
       },
       {
         "id": "1f929n2r",
@@ -201,7 +202,8 @@
             "y": 100,
             "c": 0
           }
-        ]
+        ],
+        "blend": "ambient"
       },
       {
         "id": "ws68boer",
@@ -292,7 +294,8 @@
             "y": 100,
             "c": 0
           }
-        ]
+        ],
+        "blend": "ambient"
       },
       {
         "id": "jsfe55ac",
@@ -383,7 +386,8 @@
             "y": 100,
             "c": 0
           }
-        ]
+        ],
+        "blend": "ambient"
       },
       {
         "id": "hq4x5aab",
@@ -474,7 +478,8 @@
             "y": 100,
             "c": 0
           }
-        ]
+        ],
+        "blend": "ambient"
       },
       {
         "id": "z8i4nvig",
@@ -565,23 +570,27 @@
             "y": 100,
             "c": 0
           }
-        ]
+        ],
+        "blend": "ambient"
       }
     ],
-    "transition": {
-      "duration": 400,
-      "curve": "inOut"
-    },
     "states": {
-      "intensity": 60,
-      "inMs": 400,
-      "outMs": 700
+      "intensity": 60
     },
     "overlay": {
       "show": true,
       "mode": "cutout",
       "tolerance": 6,
       "opacity": 1
+    },
+    "motion": {
+      "drift": true,
+      "amplitude": 10,
+      "loopSeconds": 30,
+      "keyframes": 4,
+      "ambientMinSeconds": 6,
+      "smoothSeconds": 3,
+      "fastSeconds": 0.7
     }
   }
 }

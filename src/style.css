@@ -243,3 +243,7 @@ button.primary { background: var(--text); color: var(--panel); border-color: var
 .states button[data-state='error'].on { background: #ffe1dc; color: #a3200f; }
 .states button[data-state='warning'].on { background: #ffecd0; color: #8a4b00; }
 .states button[data-state='success'].on { background: #fff3d6; color: #6b5200; }
+
+/* Two modes: Design (colours and layout) and Motion (movement) */
+body.preview [data-mode="design"],
+body:not(.preview) [data-mode="motion"] { display: none !important; }

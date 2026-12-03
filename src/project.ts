@@ -1,6 +1,6 @@
 import { GRID, POINT_COUNT } from './mesh/mesh'
 import { NEUTRAL_TONE, applyTone, type Tone } from './color'
-import { CURVES, type CurveId } from './easing'
+import { BLENDS, type Blend } from './easing'
 import { STATES, STATE_KEYS, stateColor } from './states'
 import { GALVANY_ROLES, LEVELS, TOPICS, rationale, type ColorRole, type Level, type Topic } from './rules'
 
@@ -24,6 +24,8 @@ export interface Screen {
   topic?: Topic
   /** How important the screen is: decides how much colour it gets */
   level?: Level
+  /** How the gradient blends in when the user arrives on this screen */
+  blend?: Blend
 }
 
 /**
@@ -42,9 +44,25 @@ export interface Project {
   tone: Tone
   grain: number
   screens: Screen[]
-  transition: { duration: number; curve: CurveId }
-  /** How strongly error/warning/success show at the screen edges, and how fast */
-  states: { intensity: number; inMs: number; outMs: number }
+  /**
+   * Motion, taken from the colleague's Background Blend Prototype:
+   * drift = the points wander slowly on sine waves while the screen is open,
+   * blends = how long a change of gradient takes (per screen: ambient, smooth or fast)
+   */
+  motion: {
+    drift: boolean
+    /** How far each point wanders, in percent of the screen */
+    amplitude: number
+    /** One full drift loop, in seconds */
+    loopSeconds: number
+    /** Ambient blends end on one of these beats of the loop */
+    keyframes: number
+    ambientMinSeconds: number
+    smoothSeconds: number
+    fastSeconds: number
+  }
+  /** How strongly error/warning/success show at the screen edges. They appear with the fast blend and leave with the smooth one. */
+  states: { intensity: number }
   overlay: { show: boolean; mode: OverlayMode; opacity: number; tolerance: number }
 }
 
@@ -94,6 +112,17 @@ export function randomLayout(paletteSize: number, seed: number): Pt[] {
 
 export const galvanyLayout = (): Pt[] => GALVANY_LAYOUT.map(([x, y, c]) => ({ x, y, c }))
 
+/** The prototype's values (Background Blend Prototype, config `v`) */
+export const DEFAULT_MOTION: Project['motion'] = {
+  drift: true,
+  amplitude: 10,
+  loopSeconds: 30,
+  keyframes: 4,
+  ambientMinSeconds: 6,
+  smoothSeconds: 3,
+  fastSeconds: 0.7,
+}
+
 export function defaultProject(): Project {
   return {
     version: 1,
@@ -106,8 +135,8 @@ export function defaultProject(): Project {
       { id: uid(), name: 'Tariffs', seed: 311, points: randomLayout(5, 311), hasImage: false },
       { id: uid(), name: 'Profile', seed: 87, points: randomLayout(5, 87), hasImage: false },
     ],
-    transition: { duration: 400, curve: 'inOut' },
-    states: { intensity: 60, inMs: 400, outMs: 700 },
+    motion: { ...DEFAULT_MOTION },
+    states: { intensity: 60 },
     overlay: { show: true, mode: 'cutout', opacity: 1, tolerance: 6 },
   }
 }
@@ -140,6 +169,7 @@ export function sanitize(input: unknown): Project | null {
       bgKey: typeof s.bgKey === 'string' && HEX.test(s.bgKey) ? s.bgKey.toLowerCase() : undefined,
       topic: s.topic in TOPICS ? s.topic : undefined,
       level: s.level in LEVELS ? s.level : undefined,
+      blend: s.blend in BLENDS ? s.blend : undefined,
       points: s.points.map((p: any) => ({
         x: num(p?.x, 50, 0, 100),
         y: num(p?.y, 50, 0, 100),
@@ -149,7 +179,8 @@ export function sanitize(input: unknown): Project | null {
   }
   if (!screens.length) return null
   const t = r.tone ?? {}
-  const curve = ['inOut', 'out', 'drawer'].includes(r.transition?.curve) ? r.transition.curve : 'inOut'
+  const m = r.motion ?? {}
+  const D = DEFAULT_MOTION
   return {
     version: 1,
     palette,
@@ -160,12 +191,16 @@ export function sanitize(input: unknown): Project | null {
     tone: { white: num(t.white, 0, 0, 90) },
     grain: num(r.grain, 1.5, 0, 8),
     screens,
-    transition: { duration: Math.round(num(r.transition?.duration, 400, 0, 1500)), curve },
-    states: {
-      intensity: num(r.states?.intensity, 60, 0, 100),
-      inMs: Math.round(num(r.states?.inMs, 400, 0, 1500)),
-      outMs: Math.round(num(r.states?.outMs, 700, 0, 2000)),
+    motion: {
+      drift: m.drift !== false,
+      amplitude: num(m.amplitude, D.amplitude, 0, 25),
+      loopSeconds: num(m.loopSeconds, D.loopSeconds, 5, 120),
+      keyframes: Math.round(num(m.keyframes, D.keyframes, 2, 12)),
+      ambientMinSeconds: num(m.ambientMinSeconds, D.ambientMinSeconds, 1, 20),
+      smoothSeconds: num(m.smoothSeconds, D.smoothSeconds, 0.5, 10),
+      fastSeconds: num(m.fastSeconds, D.fastSeconds, 0.1, 3),
     },
+    states: { intensity: num(r.states?.intensity, 60, 0, 100) },
     overlay: {
       show: r.overlay?.show !== false,
       mode: (['cutout', 'multiply', 'normal'].includes(r.overlay?.mode) ? r.overlay.mode : 'cutout') as OverlayMode,
@@ -243,18 +278,26 @@ export function handoffJson(p: Project) {
     {
       format: 'galvany-screen-gradients',
       version: 1,
-      note: '4x4 mesh, row-major. x/y in percent of the screen. Colours are final sRGB (tone applied). Render with the mesh-gradient-tool shader; morph by interpolating points (position linearly, colour in OKLab).',
-      transition: {
-        durationMs: p.transition.duration,
-        curve: p.transition.curve,
-        reducedMotion: 'crossfade, 200 ms, no movement',
+      note: '4x4 mesh, row-major. x/y in percent of the screen. Colours are final sRGB (tone applied). Render with the mesh-gradient-tool shader; blend by interpolating points (position linearly, colour in OKLab). Motion follows the Background Blend Prototype.',
+      motion: {
+        drift: p.motion.drift
+          ? {
+              amplitudePercent: p.motion.amplitude,
+              loopSeconds: p.motion.loopSeconds,
+              formula: 'per point i, u = time / loopSeconds: dx = A*(0.65*sin(2pi*(u + h(i,1))) + 0.35*sin(2pi*(2u + h(i,2)))), dy = A*(0.65*sin(2pi*(u + h(i,3))) + 0.35*sin(2pi*(3u + h(i,4)))), h(a,b) = fract(sin(a*127.1 + b*311.7)*43758.5453). Positions only; border points stay on their edge.',
+            }
+          : null,
+        blends: {
+          ambient: { minSeconds: p.motion.ambientMinSeconds, endsOnBeat: `one of ${p.motion.keyframes} beats per ${p.motion.loopSeconds} s loop`, curve: 'smootherstep' },
+          smooth: { seconds: p.motion.smoothSeconds, curve: 'smootherstep' },
+          fast: { seconds: p.motion.fastSeconds, curve: 'easeInOutCubic' },
+        },
+        reducedMotion: 'no drift; every change crossfades in 200 ms',
       },
       states: {
         note: 'A state is a layer on the current screen: its colour is mixed into the edge points (corners fully), the middle stays calm. It resets when the screen changes. The message on screen must still say what happened.',
-        enterMs: p.states.inMs,
-        enterCurve: 'out',
-        exitMs: p.states.outMs,
-        exitCurve: 'inOut',
+        enter: 'fast blend',
+        exit: 'smooth blend',
         list: STATE_KEYS.map((k) => ({
           state: k,
           color: stateColor(p, k),
@@ -270,6 +313,7 @@ export function handoffJson(p: Project) {
         topic: s.topic ?? null,
         level: s.level ?? null,
         why: rationale(s.topic, s.level) || null,
+        blend: s.blend ?? 'ambient',
         points: s.points.map((pt) => ({ x: +pt.x.toFixed(2), y: +pt.y.toFixed(2), color: colors[pt.c] })),
       })),
     },
@@ -291,6 +335,9 @@ export function handoffDart(p: Project) {
     '// Generated by the screen gradient tool. 4x4 mesh, row-major; x/y are 0-1 of the screen.',
     "import 'package:flutter/widgets.dart';",
     '',
+    '/// How a screen\'s gradient blends in when the user arrives on it.',
+    'enum GradientBlend { ambient, smooth, fast }',
+    '',
     'class MeshPoint {',
     '  const MeshPoint(this.x, this.y, this.color);',
     '  final double x;',
@@ -299,13 +346,21 @@ export function handoffDart(p: Project) {
     '}',
     '',
     'class ScreenGradients {',
-    `  static const transitionDuration = Duration(milliseconds: ${p.transition.duration});`,
-    `  static const transitionCurve = Cubic(${CURVES[p.transition.curve].bezier.join(', ')});`,
     `  static const grain = ${p.grain};`,
     '',
+    '  // Drift (Background Blend Prototype): points wander on sine waves, positions only.',
+    `  static const driftEnabled = ${p.motion.drift};`,
+    `  static const driftAmplitude = ${p.motion.amplitude}; // percent of the screen`,
+    `  static const driftLoop = Duration(milliseconds: ${Math.round(p.motion.loopSeconds * 1000)});`,
+    `  static const driftKeyframes = ${p.motion.keyframes}; // ambient blends end on one of these beats`,
+    '',
+    '  // Blends: ambient and smooth use smootherstep, fast uses Curves.easeInOutCubic.',
+    `  static const ambientMin = Duration(milliseconds: ${Math.round(p.motion.ambientMinSeconds * 1000)});`,
+    `  static const smoothBlend = Duration(milliseconds: ${Math.round(p.motion.smoothSeconds * 1000)});`,
+    `  static const fastBlend = Duration(milliseconds: ${Math.round(p.motion.fastSeconds * 1000)});`,
+    '',
     '  // States: mix the colour into the edge points (corners fully), the middle stays calm.',
-    `  static const stateEnter = Duration(milliseconds: ${p.states.inMs}); // Cubic(${CURVES.out.bezier.join(', ')})`,
-    `  static const stateExit = Duration(milliseconds: ${p.states.outMs}); // Cubic(${CURVES.inOut.bezier.join(', ')})`,
+    '  // They appear with the fast blend and go back to normal with the smooth blend.',
     ...STATE_KEYS.map(
       (k) =>
         `  static const ${k}Color = Color(0xFF${stateColor(p, k).slice(1).toUpperCase()}); // strength ${((STATES[k].strength * p.states.intensity) / 100).toFixed(2)}, ${STATES[k].where}`,
@@ -316,6 +371,7 @@ export function handoffDart(p: Project) {
     lines.push(`  /// ${s.name}`)
     const why = rationale(s.topic, s.level)
     if (why) lines.push(`  /// ${why}`)
+    lines.push(`  static const ${id(s.name)}Blend = GradientBlend.${s.blend ?? 'ambient'};`)
     lines.push(`  static const ${id(s.name)} = <MeshPoint>[`)
     for (const pt of s.points) {
       lines.push(`    MeshPoint(${(pt.x / 100).toFixed(4)}, ${(pt.y / 100).toFixed(4)}, ${col(colors[pt.c])}),`)
