@@ -6,11 +6,17 @@ A browser tool for designing the animated mesh-gradient backgrounds of the GALVA
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
+npm run dev      # http://localhost:5179 (fixed, so saved screens stay visible)
 npm run build    # type-check + production build into dist/
 ```
 
 Needs Node 20+ and a browser with WebGL2.
+
+## Hand-off to the app
+
+- **Brief for the Flutter app:** [docs/flutter-implementation.md](docs/flutter-implementation.md)
+- **Generated data:** `exports/screen_gradients.dart` and `exports/screen-gradients.json`
+- **To update them:** in the tool, *Save project* over `data/galvany-screens.project.json`, then run `npm run export`.
 
 ## Use
 

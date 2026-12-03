@@ -1,0 +1,576 @@
+{
+  "format": "galvany-screen-gradients",
+  "version": 1,
+  "note": "4x4 mesh, row-major. x/y in percent of the screen. Colours are final sRGB (tone applied). Render with the mesh-gradient-tool shader; morph by interpolating points (position linearly, colour in OKLab).",
+  "transition": {
+    "durationMs": 400,
+    "curve": "inOut",
+    "reducedMotion": "crossfade, 200 ms, no movement"
+  },
+  "states": {
+    "note": "A state is a layer on the current screen: its colour is mixed into the edge points (corners fully), the middle stays calm. It resets when the screen changes. The message on screen must still say what happened.",
+    "enterMs": 400,
+    "enterCurve": "out",
+    "exitMs": 700,
+    "exitCurve": "inOut",
+    "list": [
+      {
+        "state": "error",
+        "color": "#ff7664",
+        "strength": 0.6,
+        "where": "all edges"
+      },
+      {
+        "state": "warning",
+        "color": "#ffbc59",
+        "strength": 0.48,
+        "where": "all edges"
+      },
+      {
+        "state": "success",
+        "color": "#ffd49a",
+        "strength": 0.45,
+        "where": "bottom edge and lower sides"
+      }
+    ]
+  },
+  "grain": 1.5,
+  "palette": [
+    "#f6f4f2",
+    "#ffe4bf",
+    "#ffa99d",
+    "#ffedf0",
+    "#ffd596"
+  ],
+  "logic": "Colour = what the screen is about (topic). Amount of colour = how important it is (level). Position = follows the content: accents only in empty areas, never behind text, numbers or charts.",
+  "screens": [
+    {
+      "name": "Home",
+      "topic": "brand",
+      "level": "strong",
+      "why": "Brand / overview, Strong. The GALVANY promise (warmth, Free Heat, welcome). The full mix, red leading. Overview or rare good-news moment: up to 5 accent points, red allowed.",
+      "points": [
+        {
+          "x": 0,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 67,
+          "y": 0,
+          "color": "#ffd596"
+        },
+        {
+          "x": 100,
+          "y": 0,
+          "color": "#ffe4bf"
+        },
+        {
+          "x": 0,
+          "y": 33,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 36,
+          "y": 32,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 72,
+          "y": 34,
+          "color": "#ffa99d"
+        },
+        {
+          "x": 100,
+          "y": 30,
+          "color": "#ffd596"
+        },
+        {
+          "x": 0,
+          "y": 66,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33,
+          "y": 68,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 70,
+          "y": 70,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 72,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 0,
+          "y": 100,
+          "color": "#ffedf0"
+        },
+        {
+          "x": 33,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 67,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 100,
+          "color": "#f6f4f2"
+        }
+      ]
+    },
+    {
+      "name": "Heating",
+      "topic": "heat",
+      "level": "light",
+      "why": "Heat, Light. Heat and the heating system: red and amber. Topic screen: up to 3 accent points in the topic colours, no red.",
+      "points": [
+        {
+          "x": 0,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33.3,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 66.7,
+          "y": 0,
+          "color": "#ffd596"
+        },
+        {
+          "x": 100,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 0,
+          "y": 33.3,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 21,
+          "y": 38,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 75,
+          "y": 38,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 33.3,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 0,
+          "y": 66.7,
+          "color": "#ffd596"
+        },
+        {
+          "x": 21,
+          "y": 77,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 75,
+          "y": 77,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 66.7,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 0,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33.3,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 66.7,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 100,
+          "color": "#f6f4f2"
+        }
+      ]
+    },
+    {
+      "name": "Verbrauch",
+      "topic": "energy",
+      "level": "light",
+      "why": "Energy & value, Light. Electricity, savings and kWh earned: yellow and amber. Topic screen: up to 3 accent points in the topic colours, no red.",
+      "points": [
+        {
+          "x": 0,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 67,
+          "y": 0,
+          "color": "#ffe4bf"
+        },
+        {
+          "x": 100,
+          "y": 0,
+          "color": "#ffd596"
+        },
+        {
+          "x": 0,
+          "y": 33,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33,
+          "y": 26,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 76,
+          "y": 18,
+          "color": "#ffe4bf"
+        },
+        {
+          "x": 100,
+          "y": 30,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 0,
+          "y": 67,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33,
+          "y": 67,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 67,
+          "y": 67,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 67,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 0,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 67,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 100,
+          "color": "#f6f4f2"
+        }
+      ]
+    },
+    {
+      "name": "Wallet",
+      "topic": "energy",
+      "level": "light",
+      "why": "Energy & value, Light. Electricity, savings and kWh earned: yellow and amber. Topic screen: up to 3 accent points in the topic colours, no red.",
+      "points": [
+        {
+          "x": 0,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 67,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 0,
+          "color": "#ffe4bf"
+        },
+        {
+          "x": 0,
+          "y": 33,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33,
+          "y": 33,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 67,
+          "y": 33,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 33,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 0,
+          "y": 67,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33,
+          "y": 67,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 67,
+          "y": 67,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 80,
+          "color": "#ffd596"
+        },
+        {
+          "x": 0,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 67,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 100,
+          "color": "#f6f4f2"
+        }
+      ]
+    },
+    {
+      "name": "Projekt",
+      "topic": "people",
+      "level": "calm",
+      "why": "People & care, Calm. Contact person, service, personal progress: pink, with amber only to point at the next step. People may be nervous or concentrating (contracts, payments, errors): up to 2 accent points, only at the edges, no red.",
+      "points": [
+        {
+          "x": 0,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 67,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 0,
+          "color": "#ffedf0"
+        },
+        {
+          "x": 0,
+          "y": 33,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33,
+          "y": 30,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 67,
+          "y": 30,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 30,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 0,
+          "y": 67,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33,
+          "y": 67,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 70,
+          "y": 62,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 57,
+          "color": "#ffd596"
+        },
+        {
+          "x": 0,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 67,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 100,
+          "color": "#f6f4f2"
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "topic": "people",
+      "level": "calm",
+      "why": "People & care, Calm. Contact person, service, personal progress: pink, with amber only to point at the next step. People may be nervous or concentrating (contracts, payments, errors): up to 2 accent points, only at the edges, no red.",
+      "points": [
+        {
+          "x": 0,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33.3,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 66.7,
+          "y": 0,
+          "color": "#ffedf0"
+        },
+        {
+          "x": 100,
+          "y": 0,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 0,
+          "y": 33.3,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 21,
+          "y": 18,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 79,
+          "y": 18,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 40,
+          "color": "#ffd596"
+        },
+        {
+          "x": 0,
+          "y": 66.7,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 21,
+          "y": 82,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 71,
+          "y": 82,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 66.7,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 0,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 33.3,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 66.7,
+          "y": 100,
+          "color": "#f6f4f2"
+        },
+        {
+          "x": 100,
+          "y": 100,
+          "color": "#f6f4f2"
+        }
+      ]
+    }
+  ]
+}
