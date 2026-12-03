@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Screen Gradients</title>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="panel left">
+        <h2>Screens</h2>
+        <ul id="screens" class="screens"></ul>
+        <div class="row">
+          <button id="addScreen">+ Add screen</button>
+          <label class="btn">Import screen images<input id="importImages" type="file" accept="image/*" multiple hidden /></label>
+        </div>
+        <p class="hint">
+          Export your Figma frames as PNG and import them (or drop them on this list): each file becomes a screen,
+          named after the file. Drop one image on the phone to replace the current screen's image.
+        </p>
+      </aside>
+
+      <main class="stage">
+        <div class="toolbar">
+          <div class="segmented" role="tablist">
+            <button id="modeEdit" class="on">Edit</button>
+            <button id="modePreview">Preview</button>
+          </div>
+          <div class="segmented states" id="stateBar" title="Preview how the gradient reacts to a state on this screen"></div>
+          <div class="nav">
+            <button id="prev" aria-label="Previous screen">‹</button>
+            <span id="screenLabel"></span>
+            <button id="next" aria-label="Next screen">›</button>
+          </div>
+        </div>
+        <div class="phoneWrap" id="phoneWrap">
+          <div class="phone" id="phone">
+            <canvas id="gl"></canvas>
+            <canvas id="glFade"></canvas>
+            <img id="shotA" alt="" hidden />
+            <img id="shotB" alt="" hidden />
+            <div id="handles" class="handles"></div>
+            <div id="empty" class="empty">Drop a screen image here</div>
+          </div>
+        </div>
+        <div id="chips" class="chips"></div>
+      </main>
+
+      <aside class="panel right">
+        <section>
+          <h2>Palette</h2>
+          <div id="palette" class="swatches"></div>
+          <div class="row">
+            <button id="addColor">+ Colour</button>
+            <button id="resetPalette">GALVANY Brand</button>
+          </div>
+          <p class="hint">Shared by all screens. Click a swatch to change it. The label under each colour says what it stands for; topics pick colours by these labels.</p>
+        </section>
+
+        <section>
+          <h2>Tone</h2>
+          <label class="slider">White overlay <input id="toneWhite" type="range" min="0" max="90" step="1" /><output></output></label>
+          <p class="hint tight">Softens every colour, like a white layer on top at this opacity. Applies to all screens.</p>
+          <div id="tonedPreview" class="toned"></div>
+        </section>
+
+        <section>
+          <h2>This screen</h2>
+          <label class="field">Name <input id="screenName" type="text" /></label>
+          <div class="pair">
+            <label class="field">Topic <select id="topic"></select></label>
+            <label class="field">Level <select id="level"></select></label>
+          </div>
+          <p id="why" class="why"></p>
+          <ul id="issues" class="issues"></ul>
+          <div class="row">
+            <button id="suggest" class="primary">Suggest from content</button>
+          </div>
+          <div class="sub">Selected point colour</div>
+          <div id="pointColors" class="swatches small"></div>
+          <p class="hint" id="pointHint">Click a point on the phone to select it.</p>
+          <div class="row">
+            <button id="randomize">Randomize layout</button>
+            <button id="brandLayout">Brand layout</button>
+          </div>
+          <div class="row">
+            <select id="copyFrom"></select>
+            <button id="copyBtn">Copy layout</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>Screen image</h2>
+          <label class="inline"><input id="showUi" type="checkbox" /> Show screen UI on top</label>
+          <label class="field">Gradient behind the screen
+            <select id="overlayMode">
+              <option value="cutout">Cut out screen background</option>
+              <option value="multiply">Multiply (also tints light UI)</option>
+              <option value="normal">As is (transparent PNG)</option>
+            </select>
+          </label>
+          <div id="cutoutControls">
+            <div class="row">
+              <label class="inline">Background colour <input id="bgKey" type="color" /></label>
+              <button id="detectBg">Detect</button>
+            </div>
+            <label class="slider">Tolerance <input id="tolerance" type="range" min="0" max="40" step="1" /><output></output></label>
+            <p class="hint">This screen's background colour is removed so the gradient shows through; cards and content stay solid.</p>
+          </div>
+          <label class="slider">Opacity <input id="uiOpacity" type="range" min="0" max="1" step="0.05" /><output></output></label>
+          <div class="row">
+            <label class="btn">Set image<input id="setImage" type="file" accept="image/*" hidden /></label>
+            <button id="removeImage">Remove image</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>Transition</h2>
+          <label class="slider">Duration <input id="duration" type="range" min="0" max="1000" step="20" /><output></output></label>
+          <label class="field">Curve <select id="curve"></select></label>
+          <label class="inline"><input id="reduced" type="checkbox" /> Simulate reduced motion (crossfade)</label>
+          <div class="sub">States (error, warning, success)</div>
+          <label class="slider">Intensity <input id="stateIntensity" type="range" min="0" max="100" step="5" /><output></output></label>
+          <label class="slider">Appear <input id="stateIn" type="range" min="0" max="1000" step="20" /><output></output></label>
+          <label class="slider">Back to normal <input id="stateOut" type="range" min="0" max="1500" step="20" /><output></output></label>
+          <p class="hint tight">The colour gathers at the screen edges, so content stays readable. The gradient is never the only signal: the screen must still say what happened.</p>
+          <label class="slider">Grain <input id="grain" type="range" min="0" max="4" step="0.5" /><output></output></label>
+        </section>
+
+        <section>
+          <h2>Export</h2>
+          <div class="row">
+            <button id="exportJson">Hand-off JSON</button>
+            <button id="exportDart">Flutter (Dart)</button>
+          </div>
+          <div class="row">
+            <button id="saveProject">Save project</button>
+            <label class="btn">Load project<input id="loadProject" type="file" accept="application/json" hidden /></label>
+          </div>
+          <p class="hint">The project saves itself in this browser. Use Save project to share it with a colleague.</p>
+        </section>
+      </aside>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
