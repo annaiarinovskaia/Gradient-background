@@ -51,7 +51,9 @@ The motion comes from the colleague's **Background Blend Prototype** (its config
 
 ### Drift (the gradient moves on its own)
 
-While a screen is open, every point wanders around its place. Positions only; colours don't drift. Border points stay on their edge (the same lock as the static gradient).
+While a screen is open, every point wanders around its place. Positions only; colours don't drift. With `ScreenGradients.driftEdges` (on), **all 16 points drift, border points and corners included**, so colour travels around the whole screen. The static gradient (no drift) keeps the border points on the screen edge.
+
+When a border point drifts inside the screen, the area between it and the screen edge must not show a gap: extend the mesh outward with a **skirt** that carries the edge colour. Reference: `VERTEX_SHADER` in `src/mesh/mesh.ts` (the outer 2 rows of the tessellation map to patch coordinates outside 0–1; they take the colour and position of the nearest patch edge, pushed far off screen). In Flutter: add one extra ring of quads around the tessellated grid whose outer vertices sit well outside the screen and copy the colour of the edge vertex they belong to. Without `driftEdges`, border points stay on their edge.
 
 ```
 u = elapsed seconds / driftLoop seconds              // drift clock, in loops

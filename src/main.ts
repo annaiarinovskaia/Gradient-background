@@ -55,10 +55,10 @@ function frameFor(s: Screen): Frame {
   })
 }
 
-function draw(r: MeshRenderer, f: Frame) {
+function draw(r: MeshRenderer, f: Frame, lockBorder = true) {
   r.render({
     points: f.map((p) => ({ x: p.x, y: p.y, color: labToRgb(p.lab) as RGB })),
-    lockBorder: true,
+    lockBorder,
     grain: project.grain,
     seed: 7,
   })
@@ -77,7 +77,8 @@ let fadeTimer = 0
 /**
  * Motion follows the colleague's Background Blend Prototype:
  *  - drift: while a screen is open, every point wanders on two sine waves with its own
- *    phase (positions only; the renderer keeps border points on their edge)
+ *    phase (positions only). With motion.edges the border points drift too; the
+ *    renderer's skirt fills the screen edge with the edge colour
  *  - blends: ambient (ends on a beat of the drift loop, at least ambientMinSeconds),
  *    smooth and fast. A new blend mid-blend starts from the frame on screen.
  * Colours blend in OKLab (the prototype uses linear RGB) so mixes don't go grey.
@@ -107,6 +108,11 @@ function drifted(f: Frame): Frame {
   }))
 }
 
+/** Draws what is shown now, with the drift; border points leave their edge only while they drift */
+function drawShown() {
+  draw(base, drifted(shown), !(driftOn() && project.motion.edges))
+}
+
 function tick(now: number) {
   raf = 0
   const dt = lastTick ? Math.min(0.1, (now - lastTick) / 1000) : 0
@@ -122,7 +128,7 @@ function tick(now: number) {
     })
     if (t >= 1) transition = null
   }
-  draw(base, drifted(shown))
+  drawShown()
   if (transition || driftOn()) raf = requestAnimationFrame(tick)
   else lastTick = 0
 }
@@ -143,7 +149,7 @@ function stopMotion() {
 function snap(f: Frame) {
   stopMotion()
   shown = f
-  draw(base, drifted(shown))
+  drawShown()
   wake()
 }
 
@@ -777,6 +783,7 @@ function renderSettings() {
   ;(op.nextElementSibling as HTMLOutputElement).textContent = Math.round(o.opacity * 100) + '%'
   const m = project.motion
   $<HTMLInputElement>('drift').checked = m.drift
+  $<HTMLInputElement>('driftEdges').checked = m.edges
   setSlider('amplitude', m.amplitude, m.amplitude + '%')
   setSlider('loopSeconds', m.loopSeconds, m.loopSeconds + ' s')
   setSlider('ambientMin', m.ambientMinSeconds, m.ambientMinSeconds + ' s')
@@ -940,6 +947,11 @@ $<HTMLInputElement>('showUiMotion').addEventListener('change', (e) => {
 })
 $<HTMLInputElement>('drift').addEventListener('change', (e) => {
   project.motion.drift = (e.currentTarget as HTMLInputElement).checked
+  commit()
+  wake()
+})
+$<HTMLInputElement>('driftEdges').addEventListener('change', (e) => {
+  project.motion.edges = (e.currentTarget as HTMLInputElement).checked
   commit()
   wake()
 })

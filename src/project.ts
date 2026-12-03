@@ -51,6 +51,8 @@ export interface Project {
    */
   motion: {
     drift: boolean
+    /** Border points drift too (off their edge), so the colour moves around the whole screen */
+    edges: boolean
     /** How far each point wanders, in percent of the screen */
     amplitude: number
     /** One full drift loop, in seconds */
@@ -115,6 +117,7 @@ export const galvanyLayout = (): Pt[] => GALVANY_LAYOUT.map(([x, y, c]) => ({ x,
 /** The prototype's values (Background Blend Prototype, config `v`) */
 export const DEFAULT_MOTION: Project['motion'] = {
   drift: true,
+  edges: true,
   amplitude: 10,
   loopSeconds: 30,
   keyframes: 4,
@@ -193,6 +196,7 @@ export function sanitize(input: unknown): Project | null {
     screens,
     motion: {
       drift: m.drift !== false,
+      edges: m.edges !== false,
       amplitude: num(m.amplitude, D.amplitude, 0, 25),
       loopSeconds: num(m.loopSeconds, D.loopSeconds, 5, 120),
       keyframes: Math.round(num(m.keyframes, D.keyframes, 2, 12)),
@@ -284,7 +288,7 @@ export function handoffJson(p: Project) {
           ? {
               amplitudePercent: p.motion.amplitude,
               loopSeconds: p.motion.loopSeconds,
-              formula: 'per point i, u = time / loopSeconds: dx = A*(0.65*sin(2pi*(u + h(i,1))) + 0.35*sin(2pi*(2u + h(i,2)))), dy = A*(0.65*sin(2pi*(u + h(i,3))) + 0.35*sin(2pi*(3u + h(i,4)))), h(a,b) = fract(sin(a*127.1 + b*311.7)*43758.5453). Positions only; border points stay on their edge.',
+              formula: 'per point i, u = time / loopSeconds: dx = A*(0.65*sin(2pi*(u + h(i,1))) + 0.35*sin(2pi*(2u + h(i,2)))), dy = A*(0.65*sin(2pi*(u + h(i,3))) + 0.35*sin(2pi*(3u + h(i,4)))), h(a,b) = fract(sin(a*127.1 + b*311.7)*43758.5453). Positions only.' + (p.motion.edges ? ' All 16 points drift, border points included; where a border point moves inside the screen, the edge colour is stretched outward to the screen edge (no gaps).' : ' Border points stay on their edge.'),
             }
           : null,
         blends: {
@@ -350,6 +354,7 @@ export function handoffDart(p: Project) {
     '',
     '  // Drift (Background Blend Prototype): points wander on sine waves, positions only.',
     `  static const driftEnabled = ${p.motion.drift};`,
+    `  static const driftEdges = ${p.motion.edges}; // border points drift too; fill the screen edge with the edge colour`,
     `  static const driftAmplitude = ${p.motion.amplitude}; // percent of the screen`,
     `  static const driftLoop = Duration(milliseconds: ${Math.round(p.motion.loopSeconds * 1000)});`,
     `  static const driftKeyframes = ${p.motion.keyframes}; // ambient blends end on one of these beats`,

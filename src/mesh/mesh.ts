@@ -57,10 +57,16 @@ vec4 mesh(vec2 p, int off) {
   vec4 r3 = cm(P(off,x0,y3),P(off,x1,y3),P(off,x2,y3),P(off,x3,y3), sx.y);
   return cm(r0, r1, r2, r3, sy.y);
 }
+// The outer SKIRT rows of the grid form a skirt: they carry the edge colour far
+// outward, so border points that drift inward never leave a gap at the screen edge.
+const float SKIRT = 2.;
 void main() {
-  vec2 pos = mesh(a, 0).xy;
+  float n = ${TESSELLATION}.;
+  vec2 av = (a * n - SKIRT) / (n - 2. * SKIRT);
+  vec2 ac = clamp(av, 0., 1.);
+  vec2 pos = mesh(ac, 0).xy + (av - ac) * 200.;
   gl_Position = vec4(pos.x*2.-1., 1.-pos.y*2., 0., 1.);
-  vColor = clamp(mesh(a, 16), 0., 1.);
+  vColor = clamp(mesh(ac, 16), 0., 1.);
 }`
 
 const FRAGMENT_SHADER = `#version 300 es
@@ -100,8 +106,11 @@ export function effectivePosition(
   y: number,
   lockBorder: boolean,
 ): [number, number] {
-  let px = clamp(x, 0, 100)
-  let py = clamp(y, 0, 100)
+  // Unlocked (drifting) points may leave the screen a little; the skirt fills the edge
+  const lo = lockBorder ? 0 : -50
+  const hi = lockBorder ? 100 : 150
+  let px = clamp(x, lo, hi)
+  let py = clamp(y, lo, hi)
   if (lockBorder) {
     const col = index % GRID
     const row = Math.floor(index / GRID)

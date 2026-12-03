@@ -590,7 +590,8 @@
       "keyframes": 4,
       "ambientMinSeconds": 6,
       "smoothSeconds": 3,
-      "fastSeconds": 0.7
+      "fastSeconds": 0.7,
+      "edges": true
     }
   }
 }

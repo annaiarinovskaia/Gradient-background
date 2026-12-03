@@ -56,7 +56,7 @@ Taken from the colleague's Background Blend Prototype; every value is a slider i
 
 | | Value |
 |---|---|
-| Drift | each point wanders on two sine waves, 10 % of the screen, one loop per 30 s. Plays in Motion mode; in Design the gradient holds still |
+| Drift | each point wanders on two sine waves, 10 % of the screen, one loop per 30 s. Border points and corners drift too (*Move the edges too*), so colour travels around the whole screen; the edge colour fills the screen edge, so there are no gaps. Plays in Motion mode; in Design the gradient holds still |
 | Blend: ambient | at least 6 s, ends on the next drift beat (4 per loop), so 6–13.5 s; smootherstep |
 | Blend: smooth | 3 s, smootherstep |
 | Blend: fast | 0.7 s, ease-in-out cubic |
@@ -71,7 +71,7 @@ Taken from the colleague's Background Blend Prototype; every value is a slider i
 
 ## Code
 
-- `src/mesh/mesh.ts`: the WebGL mesh renderer from [mesh-gradient-tool](https://github.com/ChristianZschunke/mesh-gradient-tool) by Christian Zschunke, unchanged.
+- `src/mesh/mesh.ts`: the WebGL mesh renderer from [mesh-gradient-tool](https://github.com/ChristianZschunke/mesh-gradient-tool) by Christian Zschunke, plus a skirt around the mesh so drifting border points leave no gap at the screen edge.
 - `src/main.ts`: the app UI, drift, blends and states wiring.
 - `src/project.ts`: project data, validation, storage and the JSON/Dart exports.
 - `src/rules.ts`: topics, levels, rule checks and the content-aware suggestion.

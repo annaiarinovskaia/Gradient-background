@@ -16,6 +16,7 @@ class ScreenGradients {
 
   // Drift (Background Blend Prototype): points wander on sine waves, positions only.
   static const driftEnabled = true;
+  static const driftEdges = true; // border points drift too; fill the screen edge with the edge colour
   static const driftAmplitude = 10; // percent of the screen
   static const driftLoop = Duration(milliseconds: 30000);
   static const driftKeyframes = 4; // ambient blends end on one of these beats
